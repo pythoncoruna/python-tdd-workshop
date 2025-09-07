@@ -1,7 +1,10 @@
 services:
   web:
+    build:
+      context: .
     image: pythoncoruna/tdd:latest
     ports:
-      - "8008:8000"
+      - "${DJANGO_LISTENING_PORT}:8000"
     volumes:
       - ./src:/app/src
+    user: "${UID}:${GID}"
