@@ -1,0 +1,7 @@
+services:
+  web:
+    image: pythoncoruna/tdd:latest
+    ports:
+      - "8008:8000"
+    volumes:
+      - ./src:/app/src
