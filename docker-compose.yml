@@ -6,5 +6,8 @@ services:
     ports:
       - "${DJANGO_LISTENING_PORT}:8000"
     volumes:
-      - ./src:/app/src
+      - ./src:/home/appuser/app/src
     user: "${UID}:${GID}"
+    environment:
+      - UID=${UID}
+      - GID=${GID}

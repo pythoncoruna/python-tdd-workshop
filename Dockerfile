@@ -1,26 +1,44 @@
 FROM ghcr.io/astral-sh/uv:alpine3.22
+
 LABEL authors="pythoncoruna"
 
-WORKDIR /app
+# Variables de usuario y directorio
+ENV USERNAME=appuser \
+    USER_UID=1000 \
+    USER_GID=1000 \
+    HOME_DIR=/home/appuser
 
-# Copia e instala dependencias
-COPY pyproject.toml uv.lock .env ./
-RUN target=/root/.cache/uv uv sync --frozen
+# Crea grupo y usuario con UID/GID 1000
+RUN addgroup -g ${USER_GID} ${USERNAME} && \
+    adduser -D -u ${USER_UID} -G ${USERNAME} -h ${HOME_DIR} ${USERNAME}
 
-ENV PATH="/app/.venv/bin:$PATH"
+# Crea el directorio de trabajo y asegúrate de que pertenece al usuario
+WORKDIR ${HOME_DIR}/app
+RUN chown -R ${USERNAME}:${USERNAME} ${HOME_DIR}
 
-# Normalmente, en un contenedor para despliegue copiariamos
-# el codigo fuente completo pero nosotros tenemos un bind mount
-# en docker-compose.yml con el src/ montado y con el código fuente
-# COPY src/ ./
+# Cambia a ese usuario
+USER ${USERNAME}
 
-# Declara la intención de usar el puerto 8000 dentro del contenedor
+# Copia archivos con permisos correctos
+COPY --chown=${USERNAME}:${USERNAME} pyproject.toml uv.lock .env ./
+
+# Crea el entorno virtual local y sincroniza dependencias
+RUN uv venv .venv && \
+    uv pip install --upgrade pip && \
+    uv sync --frozen
+
+# Añade el venv al PATH
+ENV PATH="${HOME_DIR}/app/.venv/bin:$PATH"
+
+# Define el directorio del código (aunque uses bind mount)
+WORKDIR ${HOME_DIR}/app/src
+
+# Puerto para desarrollo Django
 EXPOSE 8000
 
-WORKDIR /app/src
-
 # Comando infinito que mantiene el contenedor levantado
-ENTRYPOINT ["tail", "-f", "/dev/null"]
+#ENTRYPOINT ["tail", "-f", "/dev/null"]
 
-# Comando para levantar el servidor Django
-#ENTRYPOINT ["python", "manage.py", "runserver", "0.0.0.0:8000"]
+# Opcional: comando de desarrollo
+ENTRYPOINT ["python", "manage.py", "runserver", "0.0.0.0:8000"]
+
