@@ -4,7 +4,8 @@ version = "0.1.0"
 description = "TDD web project workshop with Python"
 requires-python = ">=3.13"
 dependencies = [
-    "django<6"
+    "django<6",
+    "tzdata>=2025.2",
 ]
 
 [project.optional-dependencies]
