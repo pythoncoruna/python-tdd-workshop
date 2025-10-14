@@ -5,6 +5,7 @@ services:
     image: pythoncoruna/tdd:latest
     ports:
       - "${DJANGO_LISTENING_PORT}:8000"
+      - "${DJANGO_DEBUGGING_PORT}:9000"
     volumes:
       - ./src:/home/appuser/app/src
     user: "${UID}:${GID}"
